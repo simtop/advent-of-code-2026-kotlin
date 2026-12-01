@@ -19,3 +19,8 @@ fun String.md5() = BigInteger(1, MessageDigest.getInstance("MD5").digest(toByteA
  * The cleaner shorthand for printing output.
  */
 fun Any?.println() = println(this)
+
+fun parseIds(input: List<String>): List<Int> =
+    input
+        .flatMap { line -> line.split(' ') }
+        .mapNotNull { token -> token.toIntOrNull() }
