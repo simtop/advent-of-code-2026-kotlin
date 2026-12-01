@@ -1,21 +1,28 @@
 fun main() {
-    fun part1(input: List<String>): Int {
+    fun multiplyTopIdsByFrequency(input: List<String>, mostCommon: Boolean): Int {
         val ids = parseIds(input)
         val frequencyById = ids.groupingBy { id -> id }.eachCount()
 
-        val (first, second, third) = frequencyById.keys
-            .sortedByDescending { id -> frequencyById[id] }
+        val sortedIds = if (mostCommon) {
+            frequencyById.keys.sortedByDescending { id -> frequencyById[id] }
+        } else {
+            frequencyById.keys.sortedBy { id -> frequencyById[id] }
+        }
 
+        val (first, second, third) = sortedIds
         return first * second * third
     }
 
-    fun part2(input: List<String>): Int {
-        return 0
-    }
+    fun part1(input: List<String>): Int =
+        multiplyTopIdsByFrequency(input, mostCommon = true)
+
+    fun part2(input: List<String>): Int =
+        multiplyTopIdsByFrequency(input, mostCommon = false)
 
     val testInput = readInput("Day01_test")
     println("Test input lines: $testInput")
     check(part1(testInput) == 186276)
+    check(part2(testInput) == 193050)
     println("Check passed!")
 
     val input = readInput("Day01")
