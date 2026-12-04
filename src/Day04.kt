@@ -6,7 +6,8 @@ fun main() {
     }
 
     fun part2(input: List<String>): Int {
-        return 0
+        val singleBarcode = input.joinToString("") { line -> line.trim() }
+        return minimumInstructions(singleBarcode)
     }
 
     check(minimumInstructions("rgbrgbrgbr") == 3)
@@ -16,7 +17,7 @@ fun main() {
     check(minimumInstructions("??b?????") == 1)
     check(minimumInstructions("???") == 1)
 
-    val testInput = listOf(
+    val part1Example = listOf(
         "rgbrgbrgbr",
         "?rv",
         "o??v???y",
@@ -24,7 +25,25 @@ fun main() {
         "??b?????",
         "???",
     )
-    check(part1(testInput) == 16)
+    check(part1(part1Example) == 16)
+
+    val part2Example = listOf(
+        "rro??",
+        "?g",
+        "?g???",
+        "??r?????",
+        "??g?",
+        "??",
+        "yy?v?o",
+        "???v",
+        "b?g??",
+        "?y??v?or",
+        "????r?o",
+        "??",
+        "?????",
+        "?r??v?r",
+    )
+    check(part2(part2Example) == 16)
 
     val input = readInput("Day04")
     part1(input).println()
@@ -38,12 +57,17 @@ private fun minimumInstructions(barcode: String): Int =
 
 private fun canRepeatWithPeriod(barcode: String, period: Int): Boolean {
     for (slot in 0 until period) {
-        val knownColorsInSlot = (slot until barcode.length step period)
-            .map { index -> barcode[index] }
-            .filter { color -> color != '?' }
+        var expectedColor: Char? = null
 
-        if (knownColorsInSlot.distinct().size > 1) {
-            return false
+        for (index in slot until barcode.length step period) {
+            val currentColor = barcode[index]
+            if (currentColor == '?') continue
+
+            if (expectedColor == null) {
+                expectedColor = currentColor
+            } else if (currentColor != expectedColor) {
+                return false
+            }
         }
     }
     return true
